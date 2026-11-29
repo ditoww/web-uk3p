@@ -57,4 +57,18 @@
    
     <script src="{{asset('assetsadmin')}}/vendor/js/template-customizer.js"></script>
   <script src="{{asset('assetsadmin')}}/js/config.js"></script>
-  </head>
+  <style>
+  /* Bilah tanggal: rapi di HP dan tidak bertabrakan dengan ikon */
+  #layout-navbar .tgl-baris { white-space: nowrap; }
+  @media (max-width: 767.98px) {
+    #layout-navbar { height: auto !important; min-height: 4rem; padding-top: .5rem !important; padding-bottom: .5rem !important; }
+    #layout-navbar .navbar-nav-right { flex-wrap: nowrap; min-width: 0; }
+    #layout-navbar .navbar-nav-right > .navbar-nav:first-child { flex: 1 1 0; min-width: 0; }
+    #layout-navbar .navbar-search-wrapper { min-width: 0; }
+    #layout-navbar .tgl-wrap { margin: 0 !important; line-height: 1.3; }
+    #layout-navbar .tgl-baris { display: block; white-space: normal; }
+    #layout-navbar ul.navbar-nav.flex-row { flex: 0 0 auto; margin-left: .5rem; }
+    #layout-navbar .layout-menu-toggle { flex: 0 0 auto; }
+  }
+</style>
+</head>
