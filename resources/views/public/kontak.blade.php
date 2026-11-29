@@ -2,22 +2,27 @@
 @section('konten')
 
 @php
+  $q = trim((string) ($alamatPeta ?? ''));
+
   // Koordinat divalidasi ketat sebelum dipakai di alamat peta
   $koor = null;
-  if (preg_match('/^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/', (string) $koordinat, $mm)) {
-      $lat = (float) $mm[1];
-      $lng = (float) $mm[2];
-      if (abs($lat) <= 90 && abs($lng) <= 180) {
-          $koor = number_format($lat, 7, '.', '') . ',' . number_format($lng, 7, '.', '');
+  if (preg_match('/^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/', (string) ($koordinat ?? ''), $mm)) {
+      if (abs((float) $mm[1]) <= 90 && abs((float) $mm[2]) <= 180) {
+          $koor = number_format((float) $mm[1], 7, '.', '') . ',' . number_format((float) $mm[2], 7, '.', '');
       }
   }
+
+  // Titik dari tautan Google Maps itu tepat; titik dari tulisan alamat hanya perkiraan
+  $petaQuery = ($koor && ($tepat ?? false)) ? $koor : $q;
+  $srcPeta = $petaQuery !== '' ? 'https://maps.google.com/maps?q=' . rawurlencode($petaQuery) . '&z=17&hl=id&output=embed' : null;
+  $srcBuka = $petaQuery !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($petaQuery) : null;
+
+  $srcSv = null;
   if ($koor) {
       $kunci = config('konten.maps_key');
-      $srcPeta = 'https://maps.google.com/maps?q=' . $koor . '&z=17&hl=id&output=embed';
       $srcSv = $kunci
           ? 'https://www.google.com/maps/embed/v1/streetview?key=' . rawurlencode($kunci) . '&location=' . $koor . '&fov=90'
           : 'https://maps.google.com/maps?layer=c&cbll=' . $koor . '&cbp=12,0,0,0,0&output=svembed';
-      $srcBuka = 'https://www.google.com/maps/search/?api=1&query=' . $koor;
   }
 @endphp
 
@@ -27,7 +32,7 @@
   <h5>Sekretariat</h5>
   <p class="text-muted">{!! $alamat !== '' ? \App\Support\Teks::tautan($alamat) : 'Alamat akan segera ditambahkan.' !!}</p>
 
-  @if ($koor)
+  @if ($srcBuka)
     <a href="{{ $srcBuka }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm mb-2"><i class="ti ti-map-pin me-1"></i>Buka di Google Maps</a>
   @endif
 
@@ -49,9 +54,9 @@
   @endforelse
 </div></div>
 
-@if ($koor)
+@if ($srcPeta)
 <div class="row g-4">
-  <div class="col-lg-6">
+  <div class="{{ $srcSv ? 'col-lg-6' : 'col-12' }}">
     <div class="card h-100">
       <div class="card-header"><h5 class="mb-0"><i class="ti ti-map-2 me-2 text-primary"></i>Peta Lokasi</h5></div>
       <div class="card-body p-0">
@@ -59,6 +64,7 @@
       </div>
     </div>
   </div>
+  @if ($srcSv)
   <div class="col-lg-6">
     <div class="card h-100">
       <div class="card-header"><h5 class="mb-0"><i class="ti ti-street-view me-2 text-primary"></i>Street View</h5></div>
@@ -67,6 +73,7 @@
       </div>
     </div>
   </div>
+  @endif
 </div>
 @endif
 

@@ -59,8 +59,7 @@ return [
             'label' => 'Kontak',
             'route' => 'kontak',
             'settings' => [
-                'kontak_alamat' => ['label' => 'Alamat Sekretariat', 'type' => 'textarea', 'max' => 1000],
-                'kontak_koordinat' => ['label' => 'Koordinat Lokasi (untuk peta dan Street View)', 'type' => 'text', 'max' => 40, 'help' => 'Contoh: -7.3128149,112.7255622. Di Google Maps klik kanan pada titik lokasi, lalu klik angka koordinat paling atas untuk menyalinnya.'],
+                'kontak_alamat' => ['label' => 'Alamat Sekretariat (peta dan Street View mengikuti alamat ini; boleh disertai tautan Google Maps)', 'type' => 'textarea', 'max' => 1000],
             ],
             'sections' => ['kontak_item'],
         ],
