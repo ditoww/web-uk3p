@@ -58,9 +58,11 @@
     <script src="{{asset('assetsadmin')}}/vendor/js/template-customizer.js"></script>
   <script src="{{asset('assetsadmin')}}/js/config.js"></script>
   <style>
-  #layout-navbar .waktu-bar { white-space: nowrap; }
+  #layout-navbar .tgl-baris { white-space: nowrap; }
+  @media (max-width: 339.98px) { #layout-navbar .tgl-baris { font-size: 1rem; } }
   @media (max-width: 767.98px) {
-    #layout-navbar .waktu-bar { font-size: .85rem; margin: 0 !important; }
+    #layout-navbar .layout-menu-toggle { margin-right: .25rem !important; }
+    #layout-navbar .navbar-nav.flex-row .nav-link { padding-left: .35rem; padding-right: .35rem; }
     #layout-navbar .navbar-nav, #layout-navbar .navbar-search-wrapper { min-width: 0; }
   }
 </style>

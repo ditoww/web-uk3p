@@ -35,7 +35,7 @@
                             const detik = now.getSeconds().toString().padStart(2, '0');
 
                             document.getElementById("tanggalwaktu").innerHTML =
-                                `<span class="d-none d-md-inline">${hari} ${tanggal} ${bulan} ${tahun} : ${jam}:${menit}:${detik} WIB</span><span class="d-md-none">${tanggal} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][now.getMonth()]} ${tahun} &middot; ${jam}:${menit}</span>`;
+                                `<span class="tgl-baris d-block d-md-inline">${hari} ${tanggal} ${bulan}</span> <span class="tgl-baris d-block d-md-inline">${tahun} : ${jam}:${menit}:${detik} WIB</span>`;
                         }
 
                         setInterval(updateTanggalWaktu, 1000); // Update setiap 1 detik
