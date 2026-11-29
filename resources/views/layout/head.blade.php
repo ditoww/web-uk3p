@@ -58,17 +58,19 @@
     <script src="{{asset('assetsadmin')}}/vendor/js/template-customizer.js"></script>
   <script src="{{asset('assetsadmin')}}/js/config.js"></script>
   <style>
-  /* Bilah tanggal: rapi di HP dan tidak bertabrakan dengan ikon */
-  #layout-navbar .tgl-baris { white-space: nowrap; }
+  /* Bilah tanggal: dua baris rapi di HP, sama untuk tamu dan yang sudah login */
   @media (max-width: 767.98px) {
     #layout-navbar { height: auto !important; min-height: 4rem; padding-top: .5rem !important; padding-bottom: .5rem !important; }
     #layout-navbar .navbar-nav-right { flex-wrap: nowrap; min-width: 0; }
     #layout-navbar .navbar-nav-right > .navbar-nav:first-child { flex: 1 1 0; min-width: 0; }
     #layout-navbar .navbar-search-wrapper { min-width: 0; }
     #layout-navbar .tgl-wrap { margin: 0 !important; line-height: 1.3; }
-    #layout-navbar .tgl-baris { display: block; white-space: normal; }
+    #layout-navbar .tgl-baris { display: block; font-size: min(1em, 4.9vw); }
     #layout-navbar ul.navbar-nav.flex-row { flex: 0 0 auto; margin-left: .5rem; }
     #layout-navbar .layout-menu-toggle { flex: 0 0 auto; }
+    #layout-navbar .btn-masuk { width: 38px; height: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+    #layout-navbar .btn-masuk i { margin: 0 !important; }
   }
+  @media (min-width: 768px) { #layout-navbar .tgl-baris { white-space: nowrap; } }
 </style>
 </head>

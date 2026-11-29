@@ -524,7 +524,7 @@
                 <!--/ User -->
 @endauth
 @guest
-<li class="nav-item"><a class="btn btn-primary btn-sm" aria-label="Masuk" title="Masuk" href="{{ route('login') }}"><i class="ti ti-login me-sm-1"></i><span class="d-none d-sm-inline">Masuk</span></a></li>
+<li class="nav-item"><a class="btn btn-primary btn-sm btn-masuk" aria-label="Masuk" title="Masuk" href="{{ route('login') }}"><i class="ti ti-login"></i><span class="d-none d-sm-inline ms-1">Masuk</span></a></li>
 @endguest
               </ul>
             </div>
