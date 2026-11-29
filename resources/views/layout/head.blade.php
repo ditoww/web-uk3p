@@ -57,11 +57,4 @@
    
     <script src="{{asset('assetsadmin')}}/vendor/js/template-customizer.js"></script>
   <script src="{{asset('assetsadmin')}}/js/config.js"></script>
-  <style>
-  #layout-navbar .waktu-bar { white-space: nowrap; }
-  @media (max-width: 767.98px) {
-    #layout-navbar .waktu-bar { font-size: .85rem; margin: 0 !important; }
-    #layout-navbar .navbar-nav, #layout-navbar .navbar-search-wrapper { min-width: 0; }
-  }
-</style>
-</head>
+  </head>

@@ -16,7 +16,7 @@
               <div class="navbar-nav align-items-center">
                 <div class="nav-item navbar-search-wrapper mb-0">
                  
-                    <h5 class="mt-3 waktu-bar"><span id="tanggalwaktu"></span></h5>
+                    <h5 class="mt-3"><span id="tanggalwaktu"></span></h5>
                     <script>
                         function updateTanggalWaktu() {
                             const now = new Date();
@@ -35,7 +35,7 @@
                             const detik = now.getSeconds().toString().padStart(2, '0');
 
                             document.getElementById("tanggalwaktu").innerHTML =
-                                `<span class="d-none d-md-inline">${hari} ${tanggal} ${bulan} ${tahun} : ${jam}:${menit}:${detik} WIB</span><span class="d-md-none">${tanggal} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][now.getMonth()]} ${tahun} &middot; ${jam}:${menit}</span>`;
+                                `${hari} ${tanggal} ${bulan} ${tahun} : ${jam}:${menit}:${detik} WIB`;
                         }
 
                         setInterval(updateTanggalWaktu, 1000); // Update setiap 1 detik
@@ -524,7 +524,7 @@
                 <!--/ User -->
 @endauth
 @guest
-<li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ route('login') }}"><i class="ti ti-login me-1"></i><span class="d-none d-sm-inline">Masuk</span></a></li>
+<li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ route('login') }}"><i class="ti ti-login me-1"></i>Masuk</a></li>
 @endguest
               </ul>
             </div>
