@@ -39,6 +39,7 @@ class PublicController extends Controller
     {
         return view('public.kontak', [
             'alamat'    => Setting::get('kontak_alamat', ''),
+            'koordinat' => Setting::get('kontak_koordinat', '-7.3128149,112.7255622'),
             'kontak'    => Content::section('kontak_item')->tampil()->get(),
         ]);
     }

@@ -2,6 +2,9 @@
 
 return [
 
+    // Kunci Google Maps Embed API (opsional, untuk Street View resmi)
+    'maps_key' => env('GOOGLE_MAPS_EMBED_KEY'),
+
     // Ikon yang boleh dipilih admin (nama kelas Tabler Icons)
     'icons' => [
         'ti-book' => 'Buku',
@@ -57,6 +60,7 @@ return [
             'route' => 'kontak',
             'settings' => [
                 'kontak_alamat' => ['label' => 'Alamat Sekretariat', 'type' => 'textarea', 'max' => 1000],
+                'kontak_koordinat' => ['label' => 'Koordinat Lokasi (untuk peta dan Street View)', 'type' => 'text', 'max' => 40, 'help' => 'Contoh: -7.3128149,112.7255622. Di Google Maps klik kanan pada titik lokasi, lalu klik angka koordinat paling atas untuk menyalinnya.'],
             ],
             'sections' => ['kontak_item'],
         ],

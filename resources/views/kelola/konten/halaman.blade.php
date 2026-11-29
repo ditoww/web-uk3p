@@ -35,7 +35,7 @@
           @if ($f['type'] === 'textarea')
             <textarea id="{{ $key }}" name="{{ $key }}" rows="5" class="form-control">{{ old($key, $values[$key]) }}</textarea>
           @else
-            <input type="text" id="{{ $key }}" name="{{ $key }}" class="form-control" value="{{ old($key, $values[$key]) }}">
+            <input type="text" id="{{ $key }}" name="{{ $key }}" class="form-control" value="{{ old($key, $values[$key]) }}">@if (! empty($f['help']))<small class="text-muted d-block mt-1">{{ $f['help'] }}</small>@endif
           @endif
         </div>
       @endforeach
