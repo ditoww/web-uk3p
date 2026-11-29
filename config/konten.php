@@ -101,7 +101,7 @@ return [
             'fields' => [
                 'title' => ['label' => 'Nama', 'type' => 'text', 'required' => true, 'max' => 100],
                 'subtitle' => ['label' => 'Jabatan', 'type' => 'text', 'max' => 100],
-                'body' => ['label' => 'Periode / Keterangan', 'type' => 'textarea', 'max' => 300],
+                'body' => ['label' => 'Divisi / Kelompok', 'type' => 'text', 'max' => 100, 'help' => 'Pengurus dengan divisi yang sama otomatis dikelompokkan di halaman Profil.'],
                 'image' => ['label' => 'Foto (opsional)', 'type' => 'image', 'help' => 'Tampilkan foto hanya dengan izin yang bersangkutan.'],
                 'sort_order' => ['label' => 'Urutan', 'type' => 'number', 'help' => 'Angka kecil tampil lebih dulu.'],
             ],

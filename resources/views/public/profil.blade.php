@@ -24,27 +24,32 @@
 </div>
 
 <h5 class="mb-3">Struktur Pengurus</h5>
-<div class="row g-4">
-  @forelse ($pengurus as $m)
-    <div class="col-md-3 col-sm-6">
-      <div class="card h-100 text-center">
-        <div class="card-body">
-          @if ($m->image)
-            <img src="{{ asset($m->image) }}" alt="{{ $m->title }}" class="rounded-circle mb-3" style="width:96px;height:96px;object-fit:cover">
-          @else
-            <div class="avatar avatar-xl mx-auto mb-3"><span class="avatar-initial rounded-circle bg-label-primary">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($m->title, 0, 1)) }}</span></div>
-          @endif
-          <h6 class="mb-1">{{ $m->title }}</h6>
-          <div class="text-muted small">{{ $m->subtitle }}</div>
-          @if ($m->body)
-            <div class="text-muted small mt-1">{{ $m->body }}</div>
-          @endif
-        </div>
+
+@forelse ($pengurus->groupBy('body') as $divisi => $anggota)
+  <div class="card mb-4">
+    <div class="card-header"><h6 class="mb-0">{{ $divisi !== '' ? $divisi : 'Pengurus' }}</h6></div>
+    <div class="card-body">
+      <div class="row g-3">
+        @foreach ($anggota as $m)
+          <div class="col-lg-4 col-md-6">
+            <div class="d-flex align-items-center">
+              @if ($m->image)
+                <img src="{{ asset($m->image) }}" alt="{{ $m->title }}" class="rounded-circle flex-shrink-0" style="width:44px;height:44px;object-fit:cover">
+              @else
+                <div class="avatar flex-shrink-0"><span class="avatar-initial rounded-circle bg-label-primary">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($m->title, 0, 1)) }}</span></div>
+              @endif
+              <div class="ms-3" style="min-width:0">
+                <div class="fw-semibold">{{ $m->title }}</div>
+                <div class="small text-muted">{{ $m->subtitle }}</div>
+              </div>
+            </div>
+          </div>
+        @endforeach
       </div>
     </div>
-  @empty
-    <div class="col-12"><div class="card"><div class="card-body text-muted">Struktur pengurus akan segera ditambahkan.</div></div></div>
-  @endforelse
-</div>
+  </div>
+@empty
+  <div class="card"><div class="card-body text-muted">Struktur pengurus akan segera ditambahkan.</div></div>
+@endforelse
 
 @endsection
