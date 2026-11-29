@@ -33,7 +33,7 @@
             @if ($item->image)
               <div class="mb-2"><img src="{{ asset($item->image) }}" alt="Foto saat ini" style="max-height:120px" class="rounded border"></div>
             @endif
-            <input type="file" id="{{ $name }}" name="{{ $name }}" accept=".jpg,.jpeg,.png,.webp" class="form-control @error($name) is-invalid @enderror">
+            <input type="file" id="{{ $name }}" name="{{ $name }}" accept="image/*" class="form-control @error($name) is-invalid @enderror">
           @elseif ($f['type'] === 'date')
             <input type="date" id="{{ $name }}" name="{{ $name }}" class="form-control @error($name) is-invalid @enderror" value="{{ old($name, optional($item->$name)->format('Y-m-d')) }}">
           @elseif ($f['type'] === 'number')

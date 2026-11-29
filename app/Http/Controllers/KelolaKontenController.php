@@ -149,7 +149,7 @@ class KelolaKontenController extends Controller
                     $rules[$name] = ['nullable', 'date'];
                     break;
                 case 'image':
-                    $rules[$name] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . ($f['maxkb'] ?? 2048)];
+                    $rules[$name] = ['nullable', 'mimes:jpg,jpeg,png,gif,webp,bmp,avif', 'max:' . ($f['maxkb'] ?? 2048)];
                     break;
                 case 'number':
                     $rules[$name] = ['nullable', 'integer', 'min:0', 'max:9999'];
@@ -164,7 +164,7 @@ class KelolaKontenController extends Controller
             'required' => ':attribute wajib diisi.',
             'max' => ':attribute melebihi batas maksimal (:max).',
             'image' => ':attribute harus berupa gambar.',
-            'mimes' => ':attribute harus berformat JPG, PNG, atau WEBP.',
+            'mimes' => ':attribute harus berformat JPG, JPEG, PNG, GIF, WEBP, BMP, atau AVIF.',
             'in' => ':attribute tidak valid.',
             'integer' => ':attribute harus berupa angka.',
             'starts_with' => ':attribute harus diawali https://, http://, mailto: atau tel:',
