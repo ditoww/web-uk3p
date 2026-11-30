@@ -10,6 +10,7 @@ class Content extends Model
         'section', 'title', 'subtitle', 'body', 'icon',
         'link', 'image', 'sort_order', 'is_published',
         'event_date', 'event_time', 'location',
+        'prodi', 'fakultas', 'detail',
     ];
 
     protected $casts = ['is_published' => 'boolean', 'event_date' => 'date'];

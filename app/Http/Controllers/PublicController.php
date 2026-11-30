@@ -54,6 +54,19 @@ class PublicController extends Controller
         ]);
     }
 
+    public function pengurus(int $id)
+    {
+        $p = Content::section('profil_pengurus')->where('is_published', true)->findOrFail($id);
+
+        $lain = Content::section('profil_pengurus')->tampil()
+            ->where('body', $p->body)
+            ->where('id', '!=', $p->id)
+            ->limit(12)
+            ->get();
+
+        return view('public.pengurus', ['p' => $p, 'lain' => $lain]);
+    }
+
     // ---------- lokasi dari alamat ----------
 
     private function bersihkanAlamat(string $teks): string

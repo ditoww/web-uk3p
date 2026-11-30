@@ -23,6 +23,7 @@ Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/profil', [PublicController::class, 'profil'])->name('profil');
 Route::get('/kegiatan', [PublicController::class, 'kegiatan'])->name('kegiatan');
 Route::get('/kontak', [PublicController::class, 'kontak'])->name('kontak');
+Route::get('/profil/pengurus/{id}', [PublicController::class, 'pengurus'])->name('pengurus.detail')->whereNumber('id');
 
 Route::get('/dashboard', function () {
     return redirect()->route('home');
