@@ -1,6 +1,25 @@
 @extends('layout.body')
 @section('konten')
 
+<style>
+  .jadwal-item { border: 1px solid rgba(115,103,240,.2); border-radius: .75rem; overflow: hidden; }
+  .jadwal-poster { background: rgba(115,103,240,.06); }
+  .jadwal-poster img { max-height: 560px; object-fit: contain; }
+  .jadwal-eyebrow { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; opacity: .7; }
+  .jadwal-judul { font-weight: 700; line-height: 1.3; margin: .35rem 0 0; }
+  .jadwal-garis { width: 56px; height: 3px; border: 0; border-radius: 2px; background: var(--bs-primary, #7367f0); opacity: 1; margin: 1rem 0 1.4rem; }
+  .jadwal-baris { display: flex; align-items: flex-start; gap: .9rem; margin-bottom: 1.05rem; }
+  .jadwal-ikon { flex: 0 0 42px; height: 42px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(115,103,240,.12); color: var(--bs-primary, #7367f0); font-size: 1.25rem; }
+  .jadwal-label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-bottom: .1rem; }
+  .jadwal-nilai { font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; }
+  .jadwal-isi { line-height: 1.85; overflow-wrap: anywhere; opacity: .88; }
+  .jadwal-details > summary { cursor: pointer; font-weight: 600; color: var(--bs-primary, #7367f0); list-style: none; display: inline-block; }
+  .jadwal-details > summary::-webkit-details-marker { display: none; }
+  .jadwal-details > summary::after { content: " \25BE"; }
+  .jadwal-details[open] > summary::after { content: " \25B4"; }
+  .jadwal-lewat { opacity: .72; }
+</style>
+
 <div class="card mb-4">
   <div class="card-body">
     <div class="d-flex flex-column flex-md-row align-items-center gap-4">
@@ -35,56 +54,94 @@
 </div>
 
 <div class="card">
-  <div class="card-body">
-    <h5 class="mb-4"><i class="ti ti-calendar-event me-2 text-primary"></i>Jadwal Ibadah dan Persekutuan</h5>
+  <div class="card-body p-4">
+
+    <div class="d-flex align-items-center mb-4">
+      <div class="avatar me-3"><span class="avatar-initial rounded bg-label-primary"><i class="ti ti-calendar-event ti-md"></i></span></div>
+      <div>
+        <h5 class="mb-0">Jadwal Ibadah dan Persekutuan</h5>
+        <small class="text-muted">Agenda terbaru UKKKP UNESA</small>
+      </div>
+    </div>
 
     @forelse ($jadwal as $j)
-      @php $lewat = $j->event_date && $j->event_date->lt(now()->startOfDay()); @endphp
-      <div class="border rounded overflow-hidden mb-4 {{ $lewat ? 'opacity-75' : '' }}">
+      @php
+        $lewat = $j->event_date && $j->event_date->lt(now()->startOfDay());
+        $judulJ = trim((string) $j->title);
+        if ($judulJ !== '' && $judulJ === mb_strtoupper($judulJ)) {
+            $judulJ = mb_convert_case(mb_strtolower($judulJ), MB_CASE_TITLE, 'UTF-8');
+        }
+        $waktu = $j->event_time ?: (! $j->event_date ? $j->subtitle : null);
+        $panjang = mb_strlen((string) $j->body) > 280;
+      @endphp
 
-        @if ($j->image)
-          <a href="{{ asset($j->image) }}" target="_blank" rel="noopener" class="d-block text-center" style="background:#f5f5f9">
-            <img src="{{ asset($j->image) }}" alt="{{ $j->title }}" class="img-fluid" style="max-height:520px;object-fit:contain">
-          </a>
-        @endif
+      <div class="jadwal-item mb-4 {{ $lewat ? 'jadwal-lewat' : '' }}">
+        <div class="row g-0">
 
-        <div class="p-4">
-          <div class="d-flex flex-column flex-sm-row gap-4">
+          @if ($j->image)
+            <div class="col-lg-5">
+              <a href="{{ asset($j->image) }}" target="_blank" rel="noopener" class="jadwal-poster d-flex align-items-center justify-content-center h-100 p-3" title="Klik untuk memperbesar poster">
+                <img src="{{ asset($j->image) }}" alt="Poster {{ $judulJ }}" class="img-fluid rounded shadow-sm">
+              </a>
+            </div>
+          @endif
 
-            @if ($j->event_date)
-              <div class="bg-primary text-white rounded text-center flex-shrink-0 align-self-start px-3 py-2" style="min-width:92px;line-height:1.15">
-                <div class="small text-uppercase" style="letter-spacing:.08em;opacity:.9">{{ \App\Support\Teks::hari($j->event_date) }}</div>
-                <div style="font-size:2.4rem;font-weight:700">{{ $j->event_date->format('j') }}</div>
-                <div class="small text-uppercase" style="letter-spacing:.08em;opacity:.9">{{ \App\Support\Teks::bulan($j->event_date, true) }} {{ $j->event_date->format('Y') }}</div>
-              </div>
-            @endif
+          <div class="{{ $j->image ? 'col-lg-7' : 'col-12' }}">
+            <div class="p-4 p-lg-5">
 
-            <div class="flex-grow-1" style="min-width:0">
-              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                <h5 class="mb-0">{{ $j->title }}</h5>
-                @if ($lewat)
-                  <span class="badge bg-label-secondary">Telah berlangsung</span>
-                @endif
-              </div>
+              <div class="jadwal-eyebrow">{{ $lewat ? 'Telah berlangsung' : 'Agenda mendatang' }}</div>
+              <h4 class="jadwal-judul">{{ $judulJ }}</h4>
+              <hr class="jadwal-garis">
 
-              <div class="d-flex flex-wrap gap-2 mb-3">
-                @if ($j->event_time)
-                  <span class="badge bg-label-primary d-inline-flex align-items-center px-3 py-2" style="font-size:.9rem;font-weight:500;text-transform:none"><i class="ti ti-clock me-2"></i>{{ $j->event_time }}</span>
-                @elseif (! $j->event_date && $j->subtitle)
-                  <span class="badge bg-label-primary d-inline-flex align-items-center px-3 py-2" style="font-size:.9rem;font-weight:500;text-transform:none"><i class="ti ti-clock me-2"></i>{{ $j->subtitle }}</span>
-                @endif
-                @if ($j->location)
-                  <span class="badge bg-label-info d-inline-flex align-items-center px-3 py-2" style="font-size:.9rem;font-weight:500;text-transform:none"><i class="ti ti-map-pin me-2"></i>{{ $j->location }}</span>
-                @endif
-              </div>
+              @if ($j->event_date)
+                <div class="jadwal-baris">
+                  <span class="jadwal-ikon"><i class="ti ti-calendar-event"></i></span>
+                  <div>
+                    <div class="jadwal-label">Tanggal</div>
+                    <div class="jadwal-nilai">{{ \App\Support\Teks::tanggal($j->event_date) }}</div>
+                  </div>
+                </div>
+              @endif
+
+              @if ($waktu)
+                <div class="jadwal-baris">
+                  <span class="jadwal-ikon"><i class="ti ti-clock"></i></span>
+                  <div>
+                    <div class="jadwal-label">Waktu</div>
+                    <div class="jadwal-nilai">{{ $waktu }}</div>
+                  </div>
+                </div>
+              @endif
+
+              @if ($j->location)
+                <div class="jadwal-baris">
+                  <span class="jadwal-ikon"><i class="ti ti-map-pin"></i></span>
+                  <div>
+                    <div class="jadwal-label">Tempat</div>
+                    <div class="jadwal-nilai">{{ $j->location }}</div>
+                  </div>
+                </div>
+              @endif
 
               @if ($j->link)
-                <a href="{{ $j->link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary mb-3"><i class="ti ti-map-pin me-1"></i>Buka di Google Maps</a>
+                <a href="{{ $j->link }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm mt-1">
+                  <i class="ti ti-map-pin me-1"></i>Lihat lokasi di Google Maps
+                </a>
               @endif
 
               @if ($j->body)
-                <div class="text-muted" style="line-height:1.8;overflow-wrap:anywhere">{!! \App\Support\Teks::tautan($j->body) !!}</div>
+                <div class="mt-4 pt-3 border-top">
+                  @if ($panjang)
+                    <details class="jadwal-details">
+                      <summary>Lihat detail acara</summary>
+                      <div class="jadwal-isi mt-3">{!! \App\Support\Teks::tautan($j->body) !!}</div>
+                    </details>
+                  @else
+                    <div class="jadwal-isi">{!! \App\Support\Teks::tautan($j->body) !!}</div>
+                  @endif
+                </div>
               @endif
+
             </div>
           </div>
         </div>
@@ -92,6 +149,7 @@
     @empty
       <p class="text-muted mb-0">Jadwal akan segera diumumkan.</p>
     @endforelse
+
   </div>
 </div>
 
