@@ -28,6 +28,12 @@
         <div data-i18n="Kontak">Kontak</div>
     </a>
 </li>
+<li class="menu-item {{ Request::routeIs('alkitab') ? 'active' : '' }}">
+    <a href="{{ route('alkitab') }}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-book"></i>
+        <div data-i18n="Alkitab">Alkitab</div>
+    </a>
+</li>
 
 @auth
 @if(in_array(Auth::user()->privLevel, ['admin', 'super_admin']))
