@@ -6,6 +6,7 @@ use App\Models\Content;
 use App\Support\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class KelolaKontenController extends Controller
 {
@@ -91,8 +92,9 @@ class KelolaKontenController extends Controller
         $data = $this->validasi($request, $cfg);
 
         if (isset($cfg['fields']['image']) && $request->hasFile('image')) {
+            $baru = $this->simpanGambar($request);
             $this->hapusGambar($content->image);
-            $data['image'] = $this->simpanGambar($request);
+            $data['image'] = $baru;
         }
 
         $content->update($data);
@@ -193,14 +195,25 @@ class KelolaKontenController extends Controller
         if (! $request->hasFile('image')) {
             return null;
         }
-        $file = $request->file('image');
-        $dir = public_path('uploads/konten');
-        if (! is_dir($dir)) {
-            mkdir($dir, 0755, true);
+
+        try {
+            $file = $request->file('image');
+            $dir = public_path('uploads/konten');
+            if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
+                throw new \RuntimeException("Folder tidak bisa dibuat: $dir");
+            }
+            if (! is_writable($dir)) {
+                throw new \RuntimeException("Folder tidak bisa ditulis: $dir");
+            }
+            $name = date('Ymd_His') . '_' . Str::random(8) . '.' . ($file->guessExtension() ?: 'jpg');
+            $file->move($dir, $name);
+            return 'uploads/konten/' . $name;
+        } catch (\Throwable $e) {
+            report($e);
+            throw ValidationException::withMessages([
+                'image' => 'Foto gagal disimpan di server. Hubungi pengelola server (folder unggahan belum bisa ditulis).',
+            ]);
         }
-        $name = date('Ymd_His') . '_' . Str::random(8) . '.' . $file->guessExtension();
-        $file->move($dir, $name);
-        return 'uploads/konten/' . $name;
     }
 
     private function hapusGambar(?string $path): void
