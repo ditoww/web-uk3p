@@ -28,7 +28,7 @@
         <div data-i18n="Kontak">Kontak</div>
     </a>
 </li>
-<li class="menu-item {{ Request::routeIs('alkitab') ? 'active' : '' }}">
+<li class="menu-item {{ Request::routeIs('alkitab', 'alkitab.baca') ? 'active' : '' }}">
     <a href="{{ route('alkitab') }}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-book"></i>
         <div data-i18n="Alkitab">Alkitab</div>

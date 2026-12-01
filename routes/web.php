@@ -23,7 +23,8 @@ Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/profil', [PublicController::class, 'profil'])->name('profil');
 Route::get('/kegiatan', [PublicController::class, 'kegiatan'])->name('kegiatan');
 Route::get('/kontak', [PublicController::class, 'kontak'])->name('kontak');
-Route::view('/alkitab', 'public.alkitab')->name('alkitab');
+Route::get('/alkitab', [\App\Http\Controllers\AlkitabController::class, 'index'])->name('alkitab');
+Route::get('/alkitab/{kitab}/{pasal}', [\App\Http\Controllers\AlkitabController::class, 'baca'])->name('alkitab.baca')->where('kitab', '[A-Z0-9]{3}')->whereNumber('pasal');
 Route::get('/profil/pengurus/{id}', [PublicController::class, 'pengurus'])->name('pengurus.detail')->whereNumber('id');
 
 Route::get('/dashboard', function () {

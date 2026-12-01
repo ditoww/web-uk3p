@@ -2,11 +2,7 @@
 @section('konten')
 
 @php
-  $versi = config('alkitab.versi');
-  $pl = config('alkitab.pl');
-  $pb = config('alkitab.pb');
   $semua = array_merge($pl, $pb);
-  $link = fn ($usfm, $pasal) => 'https://www.bible.com/bible/' . $versi['id'] . '/' . $usfm . '.' . $pasal . '.' . $versi['kode'];
 @endphp
 
 <style>
@@ -27,6 +23,10 @@
   </div>
 </div>
 
+@unless ($tersedia)
+  <div class="alert alert-info">Teks Alkitab sedang disiapkan. Silakan kembali beberapa saat lagi.</div>
+@endunless
+
 <div class="card mb-4">
   <div class="card-body">
     <h5 class="mb-3">Baca Sekarang</h5>
@@ -43,11 +43,10 @@
         <button type="button" id="alk-baca" class="btn btn-primary w-100"><i class="ti ti-book me-1"></i>Baca</button>
       </div>
     </div>
-    <p class="text-muted small mt-3 mb-0">Teks terbuka di tab baru pada bacaan resmi Alkitab Terjemahan Baru di Bible.com.</p>
   </div>
 </div>
 
-@foreach ([['Perjanjian Lama', $pl, 'ti-scroll'], ['Perjanjian Baru', $pb, 'ti-cross']] as [$judul, $daftar, $ikon])
+@foreach ([['Perjanjian Lama', $pl], ['Perjanjian Baru', $pb]] as [$judul, $daftar])
   <div class="card mb-4">
     <div class="card-header d-flex align-items-center">
       <h5 class="mb-0">{{ $judul }}</h5>
@@ -64,7 +63,7 @@
               </summary>
               <div class="d-flex flex-wrap gap-2 p-3">
                 @for ($n = 1; $n <= $k[2]; $n++)
-                  <a href="{{ $link($k[1], $n) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary alk-pasal" title="{{ $k[0] }} {{ $n }}">{{ $n }}</a>
+                  <a href="{{ route('alkitab.baca', ['kitab' => $k[1], 'pasal' => $n]) }}" class="btn btn-sm btn-outline-primary alk-pasal" title="{{ $k[0] }} {{ $n }}">{{ $n }}</a>
                 @endfor
               </div>
             </details>
@@ -75,12 +74,12 @@
   </div>
 @endforeach
 
-<p class="text-muted small mb-4">{{ $versi['nama'] }} &copy; Lembaga Alkitab Indonesia (LAI). Teks dibuka melalui Bible.com (YouVersion) dan tidak disalin ke website ini.</p>
+<p class="text-muted small mb-4">{{ $versi['hak_cipta'] }}</p>
 
 <script>
   (function () {
     var kitab = @json($semua);
-    var versi = @json($versi);
+    var dasar = @json(url('/alkitab'));
     var selK = document.getElementById('alk-kitab');
     var selP = document.getElementById('alk-pasal');
 
@@ -105,9 +104,7 @@
     isiPasal();
 
     document.getElementById('alk-baca').addEventListener('click', function () {
-      var k = kitab[selK.value];
-      var url = 'https://www.bible.com/bible/' + versi.id + '/' + k[1] + '.' + selP.value + '.' + versi.kode;
-      window.open(url, '_blank', 'noopener');
+      window.location.href = dasar + '/' + kitab[selK.value][1] + '/' + selP.value;
     });
   })();
 </script>

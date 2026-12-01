@@ -5,9 +5,9 @@
 return [
 
     'versi' => [
-        'nama' => 'Alkitab Terjemahan Baru (TB)',
-        'id'   => 306,
-        'kode' => 'TB',
+        'kode'      => 'AGU',
+        'nama'      => 'Alkitab Gratis untuk Semua',
+        'hak_cipta' => 'Alkitab Gratis untuk Semua, hak cipta © 2021-2023 Jonathan Gallagher, dilisensikan Creative Commons Atribusi-BerbagiSerupa 4.0 (CC BY-SA 4.0). Sumber: eBible.org. Judul perikop dan catatan kaki tidak ditampilkan.',
     ],
 
     'pl' => [
