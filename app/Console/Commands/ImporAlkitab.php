@@ -4,17 +4,18 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use PDO;
 
 class ImporAlkitab extends Command
 {
     protected $signature = 'alkitab:impor
-        {sumber : Folder berisi file .usfm, atau file .zip berisi file USFM}
+        {sumber : Folder berisi file .usfm, file .zip berisi USFM, atau file .ewb}
         {--versi= : Kode versi (bawaan: config alkitab.versi.kode)}';
 
-    protected $description = 'Impor teks Alkitab dari file USFM (aman dijalankan berulang)';
+    protected $description = 'Impor teks Alkitab dari USFM/ZIP atau file .ewb (aman dijalankan berulang)';
 
-    /** kode kitab => nama kitab */
     private array $kitabSah = [];
+    private array $urutanKodeEwb = [];
 
     private array $abaikan = [
         'id', 'ide', 'usfm', 'h', 'toc1', 'toc2', 'toc3', 'mt', 'mt1', 'mt2', 'mt3', 'mte',
@@ -30,9 +31,16 @@ class ImporAlkitab extends Command
 
         foreach (array_merge(config('alkitab.pl'), config('alkitab.pb')) as $k) {
             $this->kitabSah[$k[1]] = $k[0];
+            $this->urutanKodeEwb[] = $k[1];
         }
 
-        $berkas = $this->bacaSumber((string) $this->argument('sumber'));
+        $sumber = trim((string) $this->argument('sumber'), "\"'");
+
+        if (is_file($sumber) && preg_match('/\.ewb$/i', $sumber)) {
+            return $this->imporEwb($sumber, $versi);
+        }
+
+        $berkas = $this->bacaSumber($sumber);
         if ($berkas === null) {
             return self::FAILURE;
         }
@@ -54,18 +62,156 @@ class ImporAlkitab extends Command
                 continue;
             }
 
-            DB::transaction(function () use ($versi, $kode, $baris) {
-                DB::table('bible_verses')->where('version', $versi)->where('book', $kode)->delete();
-                foreach (array_chunk($baris, 400) as $potong) {
-                    DB::table('bible_verses')->insert($potong);
-                }
-            });
+            $this->simpanKitab($versi, $kode, $baris);
 
             $kitabMasuk[$kode] = $this->kitabSah[$kode];
             $totalAyat += count($baris);
             $this->line(sprintf('  %-18s %5d ayat', $this->kitabSah[$kode], count($baris)));
         }
 
+        $this->cetakRingkasan($versi, $kitabMasuk, $totalAyat);
+
+        return self::SUCCESS;
+    }
+
+    private function imporEwb(string $path, string $versi): int
+    {
+        if (! extension_loaded('pdo_sqlite')) {
+            $this->error('Ekstensi PHP pdo_sqlite tidak aktif.');
+            return self::FAILURE;
+        }
+        if (! function_exists('zlib_decode')) {
+            $this->error('Fungsi zlib_decode PHP tidak tersedia.');
+            return self::FAILURE;
+        }
+
+        $pdo = new PDO('sqlite:' . $path, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ]);
+
+        $streams = [];
+        foreach ($pdo->query('SELECT rowid, stream FROM streams') as $r) {
+            $raw = $r['stream'];
+            if (! is_string($raw) || $raw === '') {
+                continue;
+            }
+            $dec = @zlib_decode($raw);
+            if ($dec === false) {
+                $this->error('Gagal mendekode stream zlib pada rowid ' . $r['rowid']);
+                return self::FAILURE;
+            }
+            $streams[(int) $r['rowid']] = $dec;
+        }
+
+        $stmtBooks = $pdo->query('SELECT rowid, name, book_info, verse_info FROM books ORDER BY rowid ASC');
+        $kitabMasuk = [];
+        $totalAyat = 0;
+
+        foreach ($stmtBooks as $book) {
+            $rowid = (int) $book['rowid'];
+            $kode = $this->urutanKodeEwb[$rowid - 1] ?? null;
+            if (! $kode || ! isset($this->kitabSah[$kode]) || ! isset($streams[$rowid])) {
+                continue;
+            }
+
+            $txt = $streams[$rowid];
+            $binfo = (string) ($book['book_info'] ?? '');
+            $vinfo = (string) ($book['verse_info'] ?? '');
+            $jumlahEntri = intdiv(strlen($vinfo), 8);
+            if ($jumlahEntri === 0) {
+                continue;
+            }
+
+            $chCounts = strlen($binfo) > 1 ? array_values(unpack('C*', substr($binfo, 1))) : [];
+            if (array_sum($chCounts) !== $jumlahEntri) {
+                $chCounts = [$jumlahEntri];
+            }
+
+            $starts = [];
+            for ($i = 0; $i < $jumlahEntri; $i++) {
+                $unpacked = unpack('V2', substr($vinfo, $i * 8, 8));
+                $starts[] = ($unpacked[1] >> 10);
+            }
+            $starts[] = mb_strlen($txt, 'UTF-8');
+
+            $baris = [];
+            $cursor = 0;
+            foreach ($chCounts as $chIdx => $vCount) {
+                $pasal = $chIdx + 1;
+                for ($v = 1; $v <= $vCount; $v++) {
+                    if ($cursor >= $jumlahEntri) {
+                        break;
+                    }
+                    $s = $starts[$cursor];
+                    $e = $starts[$cursor + 1];
+                    $rawSlice = mb_substr($txt, $s, max(0, $e - $s), 'UTF-8');
+                    $nxtRaw = ($cursor + 1 < $jumlahEntri)
+                        ? mb_substr($txt, $starts[$cursor + 1], max(0, $starts[$cursor + 2] - $starts[$cursor + 1]), 'UTF-8')
+                        : '';
+
+                    $teks = $this->bersihkanAyatEwb($rawSlice, $nxtRaw, $cursor === 0);
+                    if ($teks !== '') {
+                        $baris[] = [
+                            'version' => $versi,
+                            'book'    => $kode,
+                            'chapter' => $pasal,
+                            'verse'   => $v,
+                            'text'    => $teks,
+                        ];
+                    }
+                    $cursor++;
+                }
+            }
+
+            if (! $baris) {
+                continue;
+            }
+
+            $this->simpanKitab($versi, $kode, $baris);
+            $kitabMasuk[$kode] = $this->kitabSah[$kode];
+            $totalAyat += count($baris);
+            $this->line(sprintf('  %-18s %5d ayat', $this->kitabSah[$kode], count($baris)));
+        }
+
+        $this->cetakRingkasan($versi, $kitabMasuk, $totalAyat);
+
+        return self::SUCCESS;
+    }
+
+    private function bersihkanAyatEwb(string $raw, string $nxtRaw, bool $isFirstInBook): string
+    {
+        $t = ltrim($raw, " \t\r\n");
+        if ($isFirstInBook && str_starts_with($t, '%K')) {
+            $t = substr($t, 2);
+        }
+        if (str_starts_with($t, '.')) {
+            $t = ltrim(substr($t, 1));
+        }
+        $t = preg_replace('/\s+/u', ' ', $t) ?? $t;
+        $t = trim($t);
+
+        if ($t !== '' && str_starts_with($nxtRaw, '.')) {
+            $lastChar = mb_substr($t, -1, 1, 'UTF-8');
+            if (! in_array($lastChar, ['.', '!', '?', '”', '"'], true)) {
+                $t .= '.';
+            }
+        }
+
+        return $t;
+    }
+
+    private function simpanKitab(string $versi, string $kode, array $baris): void
+    {
+        DB::transaction(function () use ($versi, $kode, $baris) {
+            DB::table('bible_verses')->where('version', $versi)->where('book', $kode)->delete();
+            foreach (array_chunk($baris, 400) as $potong) {
+                DB::table('bible_verses')->insert($potong);
+            }
+        });
+    }
+
+    private function cetakRingkasan(string $versi, array $kitabMasuk, int $totalAyat): void
+    {
         $this->newLine();
         $this->info('Selesai: ' . count($kitabMasuk) . ' kitab, ' . $totalAyat . ' ayat (versi ' . $versi . ').');
 
@@ -73,8 +219,6 @@ class ImporAlkitab extends Command
         if ($hilang) {
             $this->warn('Kitab yang belum ada di sumber: ' . implode(', ', $hilang));
         }
-
-        return self::SUCCESS;
     }
 
     private function bacaSumber(string $sumber): ?array
@@ -127,7 +271,6 @@ class ImporAlkitab extends Command
             return null;
         }
 
-        // Catatan kaki dan referensi silang (bisa lebih dari satu baris) dibuang
         $isi = preg_replace('/\\\\(?:f|fe|x)\s.*?\\\\(?:f|fe|x)\*/s', '', $isi) ?? $isi;
 
         $rows = [];

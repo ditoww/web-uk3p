@@ -1,13 +1,11 @@
 <?php
 
-// Daftar kitab: [nama, kode USFM, jumlah pasal].
-// Versi bacaan diatur di 'versi' (id dan kode versi di Bible.com / YouVersion).
 return [
 
     'versi' => [
-        'kode'      => 'AGU',
-        'nama'      => 'Alkitab Gratis untuk Semua',
-        'hak_cipta' => 'Alkitab Gratis untuk Semua, hak cipta © 2021-2023 Jonathan Gallagher, dilisensikan Creative Commons Atribusi-BerbagiSerupa 4.0 (CC BY-SA 4.0). Sumber: eBible.org. Judul perikop dan catatan kaki tidak ditampilkan.',
+        'kode'      => 'TB',
+        'nama'      => 'Alkitab Terjemahan Baru',
+        'hak_cipta' => 'Alkitab Terjemahan Baru, Hak Cipta © 1974 Lembaga Alkitab Indonesia (LAI). Seluruh hak cipta dilindungi undang-undang.',
     ],
 
     'pl' => [
